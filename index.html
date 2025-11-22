@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>心理健康测评</title>
+
+  <!-- jsPsych 7 核心库 -->
+  <script src="dist/jspsych.js"></script>
+  <link rel="stylesheet" href="dist/jspsych.css" />
+  <script src="dist/plugin-html-button-response.js"></script>
+
+  <!-- Chart.js 用于雷达图 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+      font-family: "Microsoft Yahei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #222;
+    }
+    .jspsych-content {
+      max-width: 800px !important;
+      text-align: left !important;
+    }
+
+    #jspsych-html-button-response-btngroup {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    #jspsych-html-button-response-btngroup .jspsych-btn {
+      width: 48%;
+      padding: 14px 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 2px solid #007bff;
+      background-color: #ffffff;
+      color: #007bff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+      transition: all 0.15s ease-in-out;
+      white-space: normal;
+      line-height: 1.5;
+    }
+
+    #jspsych-html-button-response-btngroup .jspsych-btn:hover {
+      background-color: #007bff;
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+<script>
+// 题目内容与评分规则
+const questions = [
+  {q:"食欲不振", opt:["是", "否"], key:"是"},
+  {q:"恶心、胃难受、肚子疼", opt:["是", "否"], key:"是"},
+  {q:"容易拉肚子或便秘", opt:["是", "否"], key:"是"},
+  {q:"关注心悸和脉搏", opt:["是", "否"], key:"是"},
+  {q:"身体健康状况良好", opt:["是", "否"], key:"否"},
+  {q:"牢骚和不满多", opt:["是", "否"], key:"是"},
+  {q:"父母期望过高", opt:["是", "否"], key:"是"},
+  {q:"自己的过去和家庭是不幸的", opt:["是", "否"], key:"是"},
+  {q:"过于担心将来的事情", opt:["是", "否"], key:"是"},
+  {q:"不想见人", opt:["是", "否"], key:"是"},
+  {q:"觉得自己不是自己", opt:["是", "否"], key:"是"},
+  {q:"缺乏热情和积极性", opt:["是", "否"], key:"是"},
+  {q:"悲观", opt:["是", "否"], key:"是"},
+  {q:"思想不集中", opt:["是", "否"], key:"是"},
+  {q:"情绪起伏过大", opt:["是", "否"], key:"是"},
+  {q:"常常失眠", opt:["是", "否"], key:"是"},
+  {q:"头疼", opt:["是", "否"], key:"是"},
+  {q:"脖子、肩膀酸病", opt:["是", "否"], key:"是"},
+  {q:"胸疼憋闷", opt:["是", "否"], key:"是"},
+  {q:"总是朝气蓬勃的", opt:["是", "否"], key:"否"},
+  {q:"气量小", opt:["是", "否"], key:"是"},
+  {q:"爱操心", opt:["是", "否"], key:"是"},
+  {q:"焦躁不安", opt:["是", "否"], key:"是"},
+  {q:"容易动怒", opt:["是", "否"], key:"是"},
+  {q:"活着没意思", opt:["是", "否"], key:"是"},
+  {q:"对任何事部没有兴趣", opt:["是", "否"], key:"是"},
+  {q:"记忆力减退", opt:["是", "否"], key:"是"},
+  {q:"缺乏耐力", opt:["是", "否"], key:"是"},
+  {q:"缺乏决断能力", opt:["是", "否"], key:"是"},
+  {q:"过于依赖别人", opt:["是", "否"], key:"是"},
+  {q:"为脸红而苦恼", opt:["是", "否"], key:"是"},
+  {q:"口吃，声音发颤", opt:["是", "否"], key:"是"},
+  {q:"身体忽冷忽热", opt:["是", "否"], key:"是"},
+  {q:"注意排尿和性器官", opt:["是", "否"], key:"是"},
+  {q:"心情开朗", opt:["是", "否"], key:"否"},
+  {q:"莫名其妙地不安", opt:["是", "否"], key:"是"},
+  {q:"一个人独处时感到不安", opt:["是", "否"], key:"是"},
+  {q:"缺乏自信心", opt:["是", "否"], key:"是"},
+  {q:"办事畏首畏尾", opt:["是", "否"], key:"是"},
+  {q:"容易被人误解", opt:["是", "否"], key:"是"},
+  {q:"不相信别人", opt:["是", "否"], key:"是"},
+  {q:"过于猜疑", opt:["是", "否"], key:"是"},
+  {q:"厌恶交往", opt:["是", "否"], key:"是"},
+  {q:"感到自卑", opt:["是", "否"], key:"是"},
+  {q:"杞人忧天", opt:["是", "否"], key:"是"},
+  {q:"身体倦乏", opt:["是", "否"], key:"是"},
+  {q:"一着急就出冷汗", opt:["是", "否"], key:"是"},
+  {q:"站起来就头晕", opt:["是", "否"], key:"是"},
+  {q:"曾经失去意识，抽筋", opt:["是", "否"], key:"是"},
+  {q:"人缘好，受欢迎", opt:["是", "否"], key:"否"},
+  {q:"过于拘泥", opt:["是", "否"], key:"是"},
+  {q:"为犹豫不决而苦恼", opt:["是", "否"], key:"是"},
+  {q:"对脏很在乎", opt:["是", "否"], key:"是"},
+  {q:"摆脱不了毫无意义的想法", opt:["是", "否"], key:"是"},
+  {q:"觉得自己有怪气味", opt:["是", "否"], key:"是"},
+  {q:"别人在自己背后说坏话", opt:["是", "否"], key:"是"},
+  {q:"总注意周围的人", opt:["是", "否"], key:"是"},
+  {q:"在乎别人的视线", opt:["是", "否"], key:"是"},
+  {q:"觉得别人轻视自己", opt:["是", "否"], key:"是"},
+  {q:"情绪容易被破坏", opt:["是", "否"], key:"是"}
+];
+
+// 计算总分及心理健康状态
+const calculateResults = function() {
+  const trials = jsPsych.data.get().filter({task: "question"}).values();
+  let totalScore = 0;
+  
+  trials.forEach(t => {
+    totalScore += t.response === 0 ? 1 : 0; // 如果选择“是”，则得分1
+  });
+
+  // 获取第25题、第8题、第16题和第26题的选择结果
+  const q25Result = jsPsych.data.get().filter({index: 25}).values()[0].response === 0 ? "是" : "否";
+  const q8Result = jsPsych.data.get().filter({index: 8}).values()[0].response === 0 ? "是" : "否";
+  const q16Result = jsPsych.data.get().filter({index: 16}).values()[0].response === 0 ? "是" : "否";
+  const q26Result = jsPsych.data.get().filter({index: 26}).values()[0].response === 0 ? "是" : "否";
+  
+  let healthStatus = "无心理问题"; // 默认无心理问题
+  if (totalScore >= 25 || jsPsych.data.get().filter({index: 25}).values()[0].response === 0) {
+    healthStatus = "有比较严重的心理问题，需要进行心理咨询。";
+  } else if (totalScore >= 20 && totalScore < 25 || jsPsych.data.get().filter({index: 8}).values()[0].response === 0 || jsPsych.data.get().filter({index: 16}).values()[0].response === 0 || jsPsych.data.get().filter({index: 26}).values()[0].response === 0) {
+    healthStatus = "有轻微的心理问题，需要关注自身的心理健康。";
+  }
+
+  return { healthStatus, totalScore, q25Result, q8Result, q16Result, q26Result };
+}
+
+// 欢迎页
+const jsPsych = initJsPsych();
+const timeline = [];
+
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <h2>心理健康测评</h2>
+    <p>本测验共有 60 道题，每题两个选项。</p>
+    <p>请根据你在过去一年中的<span style="color:#d9534f;">真实感受</span>作答，没有对错之分。</p>
+    <p style="text-align:center;margin-top:20px;">点击“开始测评”进入题目。</p>
+  `,
+  choices: ['开始测评']
+});
+
+// 题目与回答
+questions.forEach((q, idx) => {
+  timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+      <h3>第 ${idx + 1} / ${questions.length} 题</h3>
+      <p>${q.q}</p>
+    `,
+    choices: q.opt,            
+    data: {dim: q.dim, key: q.key, index: idx + 1},
+    on_finish: function(data) {
+      const chosen = (data.response === 0) ? "是" : "否"; // 0 -> 第一个选项
+      data.score = (chosen === data.key) ? 1 : 0;       // 选中计分选项得 1 分
+    }
+  });
+});
+
+// 结果呈现
+timeline.push({
+  type: jsPsychHtmlButtonResponse,
+  stimulus: function() {
+    const { healthStatus, totalScore, q25Result, q8Result, q16Result, q26Result } = calculateResults();
+
+    return `
+      <h2>测试结果</h2>
+      <h3>心理健康评估：<span style="color:#d9534f;">${healthStatus}</span></h3>
+      <p>第25题选择结果：${q25Result}</p>
+      <p>第8题选择结果：${q8Result}</p>
+      <p>第16题选择结果：${q16Result}</p>
+      <p>第26题选择结果：${q26Result}</p>
+    `;
+  },
+  choices: ['重新测评'],
+  on_finish: function() {
+    jsPsych.restart();
+  }
+});
+
+jsPsych.run(timeline);
+</script>
+</body>
+</html>
